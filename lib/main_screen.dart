@@ -1,5 +1,16 @@
 import 'package:flutter/material.dart';
 
+class Counter extends ChangeNotifier {
+  // State
+  int counter = 0;
+
+  // Methoden zum Manipulieren des State
+  void increment() {
+    counter++;
+    notifyListeners();
+  }
+}
+
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -8,8 +19,13 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  // State
-  int _counter = 0;
+  final Counter counterNotifier = Counter();
+
+  @override
+  void dispose() {
+    counterNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,16 +39,18 @@ class _MainScreenState extends State<MainScreen> {
               'Parent Widget von CounterWidget',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            Text("Der State von CounterWidget's _counter ist: $_counter"),
-            SizedBox(height: 20),
-            CounterWidget(
-              _counter,
-              () {
-                setState(() {
-                  _counter++;
-                });
+
+            ListenableBuilder(
+              listenable: counterNotifier,
+              builder: (context, child) {
+                return Text(
+                  "Der State von CounterWidget's _counter ist: ${counterNotifier.counter}",
+                );
               },
             ),
+
+            SizedBox(height: 20),
+            CounterWidget(counterNotifier),
           ],
         ),
       ),
@@ -42,11 +60,10 @@ class _MainScreenState extends State<MainScreen> {
 
 class CounterWidget extends StatelessWidget {
   // Attribute
-  final int counter;
-  final void Function() onCounterIncremented;
+  final Counter counterNotifier;
 
   // Konstrukor
-  const CounterWidget(this.counter, this.onCounterIncremented, {super.key});
+  const CounterWidget(this.counterNotifier, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +75,17 @@ class CounterWidget extends StatelessWidget {
             spacing: 20,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'Counter: $counter',
-                style: Theme.of(context).textTheme.titleLarge,
+              ListenableBuilder(
+                listenable: counterNotifier,
+                builder: (context, child) {
+                  return Text(
+                    "Counter: ${counterNotifier.counter}",
+                  );
+                },
               ),
               FilledButton(
                 onPressed: () {
-                  onCounterIncremented();
+                  counterNotifier.increment();
                 },
                 child: Text('Erhöhe Counter'),
               ),
