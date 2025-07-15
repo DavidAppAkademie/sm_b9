@@ -19,7 +19,7 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  final Counter counterNotifier = Counter();
+  final counterNotifier = Counter();
 
   @override
   void dispose() {
