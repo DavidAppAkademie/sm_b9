@@ -14,7 +14,7 @@ class MainScreen extends StatelessWidget {
             children: [
               Text(
                 'Parent Widget von CounterWidget',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               Text("Der State von CounterWidget's _counter ist: ____"),
               SizedBox(height: 20),
