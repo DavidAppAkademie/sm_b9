@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 
-class MainScreen extends StatelessWidget {
+class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  // State
+  int _counter = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -15,9 +23,16 @@ class MainScreen extends StatelessWidget {
               'Parent Widget von CounterWidget',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            Text("Der State von CounterWidget's _counter ist: ____"),
+            Text("Der State von CounterWidget's _counter ist: $_counter"),
             SizedBox(height: 20),
-            CounterWidget(),
+            CounterWidget(
+              _counter,
+              () {
+                setState(() {
+                  _counter++;
+                });
+              },
+            ),
           ],
         ),
       ),
@@ -25,16 +40,13 @@ class MainScreen extends StatelessWidget {
   }
 }
 
-class CounterWidget extends StatefulWidget {
-  const CounterWidget({super.key});
+class CounterWidget extends StatelessWidget {
+  // Attribute
+  final int counter;
+  final void Function() onCounterIncremented;
 
-  @override
-  State<CounterWidget> createState() => _CounterWidgetState();
-}
-
-class _CounterWidgetState extends State<CounterWidget> {
-  // State
-  int _counter = 0;
+  // Konstrukor
+  const CounterWidget(this.counter, this.onCounterIncremented, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,14 +59,12 @@ class _CounterWidgetState extends State<CounterWidget> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Counter: $_counter',
+                'Counter: $counter',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               FilledButton(
                 onPressed: () {
-                  setState(() {
-                    _counter++;
-                  });
+                  onCounterIncremented();
                 },
                 child: Text('Erhöhe Counter'),
               ),
