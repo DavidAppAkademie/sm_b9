@@ -8,19 +8,17 @@ class MainScreen extends StatelessWidget {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Center(
-          child: Column(
-            spacing: 20,
-            children: [
-              Text(
-                'Parent Widget von CounterWidget',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              Text("Der State von CounterWidget's _counter ist: ____"),
-              SizedBox(height: 20),
-              CounterWidget(),
-            ],
-          ),
+        child: Column(
+          spacing: 20,
+          children: [
+            Text(
+              'Parent Widget von CounterWidget',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text("Der State von CounterWidget's _counter ist: ____"),
+            SizedBox(height: 20),
+            CounterWidget(),
+          ],
         ),
       ),
     );
