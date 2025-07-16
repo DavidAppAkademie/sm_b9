@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sm_b9/main_screen.dart';
 
 void main() {
-  runApp(const App());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => Counter(),
+      child: App(),
+    ),
+  );
 }
 
 class App extends StatelessWidget {

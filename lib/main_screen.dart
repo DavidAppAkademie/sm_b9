@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class Counter extends ChangeNotifier {
   // State
@@ -11,24 +12,12 @@ class Counter extends ChangeNotifier {
   }
 }
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
-}
-
-class _MainScreenState extends State<MainScreen> {
-  final counterNotifier = Counter();
-
-  @override
-  void dispose() {
-    counterNotifier.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final counterNotifier = context.watch<Counter>();
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -39,18 +28,11 @@ class _MainScreenState extends State<MainScreen> {
               'Parent Widget von CounterWidget',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-
-            ListenableBuilder(
-              listenable: counterNotifier,
-              builder: (context, child) {
-                return Text(
-                  "Der State von CounterWidget's _counter ist: ${counterNotifier.counter}",
-                );
-              },
+            Text(
+              "Der State von CounterWidget's _counter ist: ${counterNotifier.counter}",
             ),
-
             SizedBox(height: 20),
-            CounterWidget(counterNotifier),
+            CounterWidget(),
           ],
         ),
       ),
@@ -59,14 +41,12 @@ class _MainScreenState extends State<MainScreen> {
 }
 
 class CounterWidget extends StatelessWidget {
-  // Attribute
-  final Counter counterNotifier;
-
   // Konstrukor
-  const CounterWidget(this.counterNotifier, {super.key});
+  const CounterWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final counterNotifier = context.watch<Counter>();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -75,13 +55,8 @@ class CounterWidget extends StatelessWidget {
             spacing: 20,
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListenableBuilder(
-                listenable: counterNotifier,
-                builder: (context, child) {
-                  return Text(
-                    "Counter: ${counterNotifier.counter}",
-                  );
-                },
+              Text(
+                "Counter: ${counterNotifier.counter}",
               ),
               FilledButton(
                 onPressed: () {
