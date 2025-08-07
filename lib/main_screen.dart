@@ -1,23 +1,64 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-class Counter extends ChangeNotifier {
-  // State
-  int counter = 0;
+part 'main_screen.g.dart';
 
-  // Methoden zum Manipulieren des State
-  void increment() {
-    counter++;
-    notifyListeners();
+class ShoppingItem {
+  final String name;
+  final int quantity;
+
+  ShoppingItem(this.name, this.quantity);
+}
+
+@riverpod
+class ShoppingCart extends _$ShoppingCart {
+  @override
+  List<ShoppingItem> build() {
+    return [];
+  }
+
+  void addItem(ShoppingItem item) {
+    state = [...state, item];
+  }
+
+  void removeItem(ShoppingItem item) {
+    state = state.where((i) => i != item).toList();
+  }
+
+  void clearCart() {
+    state = [];
   }
 }
 
-class MainScreen extends StatelessWidget {
+@Riverpod(keepAlive: true)
+DatabaseRepository databaseRepository(Ref ref) {
+  return FirestoreRepository();
+}
+
+@riverpod
+class Counter extends _$Counter {
+  @override
+  int build() {
+    return 0;
+  }
+
+  void increment() {
+    state++;
+  }
+}
+
+class FirestoreRepository implements DatabaseRepository {}
+
+abstract class DatabaseRepository {}
+
+class MainScreen extends ConsumerWidget {
   const MainScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final counterNotifier = context.watch<Counter>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counterNotifier = ref.watch(counterProvider);
+
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -29,7 +70,7 @@ class MainScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             Text(
-              "Der State von CounterWidget's _counter ist: ${counterNotifier.counter}",
+              "Der State von CounterWidget's _counter ist: $counterNotifier",
             ),
             SizedBox(height: 20),
             CounterWidget(),
@@ -40,13 +81,13 @@ class MainScreen extends StatelessWidget {
   }
 }
 
-class CounterWidget extends StatelessWidget {
+class CounterWidget extends ConsumerWidget {
   // Konstrukor
   const CounterWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final counterNotifier = context.watch<Counter>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counterNotifier = ref.watch(counterProvider);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -56,11 +97,11 @@ class CounterWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Counter: ${counterNotifier.counter}",
+                "Counter: $counterNotifier",
               ),
               FilledButton(
                 onPressed: () {
-                  counterNotifier.increment();
+                  ref.read(counterProvider.notifier).increment();
                 },
                 child: Text('Erhöhe Counter'),
               ),
